@@ -1,0 +1,32 @@
+# Python & Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Testing & Caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+cache/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Generated Experiment Artifacts & User Uploads
+results/
+data/custom_uploads/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
