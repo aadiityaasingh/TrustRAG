@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: trustrag-evaluator
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TRUSTRAG_LLM_PROVIDER
+        value: auto
+      - key: TRUSTRAG_JUDGE_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
