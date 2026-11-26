@@ -1,0 +1,114 @@
+[
+  {
+    "doc_id": "doc_cloud_01",
+    "title": "AetherDB Distributed Consensus & Failover Specification",
+    "domain": "distributed_systems",
+    "text": "AetherDB v4.2 uses a modified Raft consensus protocol called QuorumPulse across geo-replicated storage clusters. Each shard maintains three voting replicas and two non-voting read followers across distinct availability zones. Under normal operation, the leader broadcasts heartbeats every 75 milliseconds, and followers trigger an election timeout randomized between 300 and 450 milliseconds.\n\nWhen a network partition isolates the primary leader from a majority of voting nodes, AetherDB raises internal fault code ERR-492-QUORUM in the control plane telemetry stream. Automatic step-down occurs within 600 milliseconds if the leader fails to receive LeaseAck responses from at least two quorum peers. During failover, uncommitted write-ahead log entries from term N are truncated if a newly elected leader in term N+1 holds a longer committed prefix.\n\nRead-only queries may be served by non-voting followers under bounded staleness mode, configured via the parameter max_replica_lag_ms set to 250 by default. However, strict serializable reads require LinearizableRead verification, which forces a leader round-trip quorum check before returning data. Snapshot compaction runs automatically whenever the Raft log exceeds 64 megabytes or 120,000 entries, whichever threshold is reached first. Backup checkpoints are streamed asynchronously to object storage every 15 minutes using AES-256-GCM envelope encryption managed by VaultKeeper.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_cloud_02",
+    "title": "AetherDB v3.8 Legacy Replication Notes",
+    "domain": "distributed_systems",
+    "text": "Prior to the v4.2 release, AetherDB v3.8 relied on asynchronous primary-backup replication rather than QuorumPulse consensus. In v3.8, each shard consisted of one primary node and up to four passive standby replicas. Heartbeat intervals were fixed at 200 milliseconds, with manual operator promotion required whenever failover exceeded the 1,500-millisecond grace window.\n\nNetwork splits in v3.8 triggered diagnostic alert WARN-301-SPLITBRAIN rather than automatic fencing. Because standby replicas did not participate in quorum voting, split-brain writes occasionally diverged and had to be reconciled offline via the merge_oplog utility. Bounded staleness reads were not supported in v3.8; applications either accepted eventual consistency with unbounded lag or routed every query directly to the primary instance.\n\nSnapshot compaction in v3.8 occurred strictly on a 4-hour cron schedule regardless of log volume, causing disk spikes during heavy ingestion bursts. Encryption at rest used static local keyfiles stored in /etc/aether/keys rather than centralized VaultKeeper envelope rotation. Organizations migrating from v3.8 to v4.2 must drain active transactions and upgrade metadata schemas before enabling QuorumPulse.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_cloud_03",
+    "title": "VaultKeeper Key Rotation & Cryptographic Policy",
+    "domain": "security",
+    "text": "VaultKeeper serves as the centralized secrets and key management service across all production infrastructure. Data Encryption Keys (DEKs) are rotated automatically every 30 days for Tier-1 regulated workloads and every 90 days for standard internal services. Key Encryption Keys (KEKs) reside exclusively inside FIPS 140-3 Level 3 Hardware Security Modules and never leave HSM memory in plaintext.\n\nTo comply with enterprise audit standard SEC-STD-88, all cryptographic operations generating storage envelopes must utilize authenticated encryption modes, specifically AES-256-GCM or ChaCha20-Poly1305. Legacy CBC-mode ciphers were deprecated in January 2025 and are blocked by admission webhooks. Every envelope decryption request emits an immutable audit event containing the caller workload identity, SPIFFE URI, timestamp, and key version.\n\nEmergency key revocation can be initiated by any two members of the Security Incident Response Team using hardware YubiKey dual-custody approval. Once revoked, a key version enters a 72-hour quarantine window during which existing ciphertext can only be re-wrapped under a fresh active key version, while new encryption calls referencing the compromised version immediately fail with HTTP 403.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_sec_01",
+    "title": "Zero-Trust Workload Identity & mTLS Architecture",
+    "domain": "security",
+    "text": "All east-west microservice communication inside the MeshCore service mesh requires mutual TLS (mTLS) v1.3 with short-lived X.509 certificates. Workload identities follow the SPIFFE specification and are attested by node agents before short-lived SVIDs are issued. By default, workload certificates carry a 4-hour lifetime and are automatically rotated at 50 percent of their TTL.\n\nAuthorization policies enforce least-privilege routing based on cryptographic identity rather than source IP addresses. If a sidecar proxy detects an expired SVID or an untrusted trust-domain root, the handshake terminates immediately with TLS alert code BAD_CERT_42. Plaintext HTTP traffic on production namespaces is dropped at the eBPF kernel layer by Cilium network policies.\n\nBreak-glass administrative access to production Kubernetes nodes is disabled by default and requires just-in-time elevation via GatePass. Elevation tickets expire after 45 minutes, record full terminal session transcripts to immutable WORM buckets, and notify the owning service channel in real time. GatePass sessions cannot bypass VaultKeeper HSM dual-custody constraints.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_bio_01",
+    "title": "Cryo-Preservation Protocol CP-19 for Induced Pluripotent Stem Cells",
+    "domain": "biotech",
+    "text": "Protocol CP-19 defines standardized banking procedures for human induced pluripotent stem cells (iPSCs) intended for preclinical neural differentiation assays. Cultures must reach 70 to 80 percent confluency with less than 5 percent spontaneous differentiation prior to harvest. Cells are detached as small aggregates using EDTA-PBS rather than enzymatic trypsinization to preserve intercellular survival cues.\n\nThe standard cryoprotectant formulation consists of 10 percent pharmaceutical-grade DMSO combined with 90 percent knockout serum replacement supplemented with 10 micromolar ROCK inhibitor Y-27632. Controlled-rate freezing is executed at exactly -1.0 degrees Celsius per minute down to -80 degrees Celsius before vials are transferred within 24 hours into vapor-phase liquid nitrogen storage held below -150 degrees Celsius.\n\nPost-thaw quality control requires viability above 85 percent via trypan blue exclusion and confirmation of pluripotency markers OCT4 and NANOG in at least 92 percent of cells by flow cytometry. Batches failing mycoplasma PCR screening or exhibiting karyotypic abnormalities across 20 G-banded metaphases are permanently discarded and logged under deviation code BIO-DEV-77.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_bio_02",
+    "title": "Protocol CP-22 Feeder-Free Cardiac Differentiation Medium",
+    "domain": "biotech",
+    "text": "Protocol CP-22 establishes a chemically defined, xeno-free workflow for differentiating human iPSCs into functional cardiomyocytes over a 14-day timeline. Differentiation begins on Day 0 when monolayer cultures reach 85 percent confluency, using RPMI 1640 basal medium supplemented with B-27 minus insulin and 6 micromolar CHIR99021 for GSK3-beta inhibition.\n\nAfter 48 hours, medium is exchanged to remove CHIR99021, and on Day 3 the Wnt signaling inhibitor IWP-2 is added at 5 micromolar concentration for 48 hours to drive mesoderm specification toward cardiac progenitors. From Day 7 onward, cells are maintained in RPMI 1640 with complete B-27 supplement containing insulin, refreshed every 48 hours. Spontaneous rhythmic contractions typically emerge between Day 8 and Day 10.\n\nMetabolic selection using glucose-free medium enriched with 4 millimolar sodium lactate from Day 11 to Day 14 enriches cardiac troponin T (cTnT) positive populations to over 90 percent purity. Batches derived from CP-19 banked vials must complete at least two post-thaw passages before entering Day 0 induction to stabilize proliferation kinetics.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_space_01",
+    "title": "Helios-3 Lunar Relay Satellite Avionics & Thermal Limits",
+    "domain": "aerospace",
+    "text": "The Helios-3 lunar communications relay satellite operates in an elliptical frozen lunar orbit with a perilune altitude of 850 kilometers and an apolune altitude of 6,200 kilometers. Its primary payload delivers Ka-band optical-hybrid crosslinks to surface rovers on the lunar south pole at sustained downlinks up to 1.2 gigabits per second.\n\nThermal control relies on multi-layer Kapton insulation blankets paired with variable-conductance ammonia heat pipes and deployable louvered radiators. Flight computers and Ka-band traveling-wave tube amplifiers must remain within an operational survival envelope of -20 degrees Celsius to +55 degrees Celsius. During lunar eclipses lasting up to 110 minutes, survival heaters draw regulated 28-volt DC bus power to prevent propellant hydrazine lines from freezing below +4 degrees Celsius.\n\nAttitude determination uses dual star trackers coupled with a radiation-hardened fiber-optic gyroscope, achieving pointing stability of 0.008 degrees RMS. Momentum unloading is performed twice weekly using four 1-Newton monopropellant thrusters aligned with the spacecraft center of mass. Telemetry anomalies exceeding thermal margins trigger autonomous SafeMode-Alpha, shedding payload amplifiers within 1.5 seconds.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_space_02",
+    "title": "Helios-2 Prototype Mission Summary & Lessons Learned",
+    "domain": "aerospace",
+    "text": "The predecessor spacecraft Helios-2 flew a technology demonstration orbit around the Moon in 2023 with a circular altitude of 1,400 kilometers. Unlike Helios-3, Helios-2 carried only an S-band transponder capped at 45 megabits per second and lacked optical crosslink terminals.\n\nDuring Month 4 of operations, Helios-2 experienced an unexpected thermal excursion reaching +68 degrees Celsius on its power conditioning unit due to degraded white thermal paint under intense solar UV flux. The flight team mitigated overheating by pitching the spacecraft 18 degrees off-nadir during peak sunlit arcs. That incident directly motivated the deployable louvered radiator redesign incorporated into Helios-3.\n\nHelios-2 also demonstrated autonomous star-tracker recovery after a coronal mass ejection temporarily saturated CCD detectors for 14 minutes. Post-mission analysis recommended doubling shielding thickness around the reaction wheel tachometers and adding the SafeMode-Alpha autonomous load-shedding routine later standardized on Helios-3.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_fin_01",
+    "title": "Meridian Clearinghouse Real-Time Settlement Rules",
+    "domain": "finance",
+    "text": "Meridian Clearinghouse processes institutional interbank transfers through its Real-Time Gross Settlement (RTGS) engine between 06:00 and 20:30 UTC on TARGET business days. Individual payment instructions exceeding 25 million USD require dual-signature digital authorization from pre-registered treasury officers before entering the liquidity queue.\n\nTo prevent intraday gridlock, Meridian runs a bilateral and multilateral netting optimizer every 90 seconds across queued transactions. Participating banks must maintain a minimum intraday collateral buffer equal to 12 percent of their 30-day rolling daily peak obligation. If a participant's net balance falls below the required buffer, outbound instructions above 1 million USD are automatically parked under queue status HOLD_LIQ_09 until collateral top-up settles.\n\nEnd-of-day reconciliation closes at 20:45 UTC, after which unfulfilled queued instructions are cancelled rather than rolled over to the following business day. Settlement finality is legally irrevocable once a transaction receives status code SETTLED_FINAL in the central ledger.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_fin_02",
+    "title": "Q3 FY2025 Enterprise Risk & Liquidity Audit Summary",
+    "domain": "finance",
+    "text": "The Q3 FY2025 internal liquidity audit evaluated Meridian Clearinghouse participant compliance from July 1 through September 30, 2025. Across 42 active clearing members, average daily settlement volume reached 184.6 billion USD, representing a 9.4 percent year-over-year increase compared to Q3 FY2024. No clearing member experienced an unrecovered settlement default during the quarter.\n\nThree regional participants briefly triggered HOLD_LIQ_09 queues during the September 18 bond auction settlement spike, with an average queue resolution time of 6 minutes and 40 seconds. Auditors noted that the 90-second netting optimizer cleared 78 percent of queued volume without requiring emergency central bank repo lines.\n\nOperational resilience testing conducted on August 14 simulated a primary data center outage during peak afternoon settlement. Meridian achieved complete failover to its secondary region in 41 seconds with zero lost payment instructions, satisfying the 60-second Regulatory Recovery Time Objective.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_hr_01",
+    "title": "NorthStar Labs Remote Work & Expense Reimbursement Policy",
+    "domain": "corporate_policy",
+    "text": "NorthStar Labs operates under a hybrid engineering model requiring core in-office collaboration on Tuesdays and Wednesdays for employees residing within 40 kilometers of an engineering hub. Staff living beyond that radius are classified as Fully Remote and must travel to headquarters twice per year for quarterly planning summits.\n\nFull-time employees receive an annual Home Office Ergonomics Stipend of 1,200 USD, valid for desks, chairs, monitors, and lighting, provided receipts are submitted within 45 days of purchase through the ClearSpend portal. Monthly internet reimbursement is capped at 85 USD per month and does not roll over between billing cycles.\n\nConference and professional learning allowances are budgeted at 2,500 USD per fiscal year and require manager pre-approval before booking airfare or registration. International business travel exceeding 6 hours of flight duration qualifies for premium economy class; business class upgrades require VP-level sign-off or a documented medical accommodation.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_hr_02",
+    "title": "NorthStar Labs Incident On-Call & Compensation Guidelines",
+    "domain": "corporate_policy",
+    "text": "Production engineering teams at NorthStar Labs participate in weekly primary and secondary on-call rotations starting Monday at 09:00 local hub time. Engineers serving a 7-day primary shift receive a flat standby stipend of 450 USD per week, plus 1.5 days of compensatory time off (CTO) if they handle more than three Severity-1 pages outside regular business hours.\n\nA Severity-1 incident is defined as total unavailability of a customer-facing API or data loss risk affecting more than 5 percent of active tenants. Initial acknowledgement SLA is 5 minutes from page delivery, and status page updates must be published every 30 minutes until resolution.\n\nPost-incident blameless retrospectives are mandatory for every Severity-1 and Severity-2 event and must be completed within 3 business days. Action items tagged P0-RELIABILITY receive automatic sprint priority in the immediately following engineering cycle and cannot be deferred without Director approval.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_ml_01",
+    "title": "VectorScale HNSW Index Tuning & Quantization Benchmark",
+    "domain": "ai_engineering",
+    "text": "VectorScale is an in-memory and mmap-backed vector indexing engine optimized for high-dimensional semantic retrieval. Using Hierarchical Navigable Small World (HNSW) graphs, setting M=32 and ef_construction=200 achieved 98.4 percent Recall@10 against exact brute-force search on 10 million 768-dimensional float32 embeddings, while sustaining p99 query latency of 11.2 milliseconds.\n\nApplying Scalar Quantization (SQ8) compresses memory footprint by roughly 3.8x with less than 0.6 percentage points of Recall@10 degradation when paired with an oversampling factor of 2.0 and exact float32 rescoring on candidate vectors. By contrast, aggressive Binary Quantization without rescoring dropped Recall@10 to 81.5 percent on short technical queries.\n\nVectorScale supports metadata pre-filtering via roaring bitmaps. When selectivity drops below 2 percent of the collection, the planner automatically switches from HNSW traversal to exact SIMD brute-force scanning over the filtered bitmap subset to avoid graph disconnection pathologies.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_ml_02",
+    "title": "Enterprise RAG Guardrails & Citation Verification Standard",
+    "domain": "ai_engineering",
+    "text": "Internal generative AI assistants deployed on regulated enterprise corpora must satisfy the Groundedness Gate v2 standard before production release. Under this standard, responses may not introduce numerical figures, dates, or policy obligations that cannot be traced directly to one or more retrieved source passages.\n\nEvery factual sentence in a production answer must carry inline chunk citations formatted as [doc_id:chunk]. If the maximum cross-encoder reranker relevance score across candidate chunks falls below 0.32, the orchestrator bypasses generation and returns a calibrated abstention response explaining what information is missing from the indexed knowledge base.\n\nPre-deployment evaluation requires testing across at least 100 adversarial unanswerable prompts and multi-hop synthesis tasks. Models exhibiting an unsupported claim rate above 4 percent or an abstention accuracy below 90 percent on missing-evidence prompts are automatically blocked from promotion.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_energy_01",
+    "title": "GridPulse Sodium-Ion Stationary Storage Safety Report",
+    "domain": "energy",
+    "text": "GridPulse deploys 40-megawatt-hour containerized sodium-ion battery banks for utility peak-shaving substations. Unlike lithium-ion NMC chemistry, the Prussian white cathode and hard-carbon anode cells used in GridPulse Module S4 can be safely discharged and shipped at zero volts without copper anode dissolution, eliminating thermal runaway risks during transit.\n\nEach 20-foot container houses 16 liquid-cooled racks operating at a nominal DC bus voltage of 1,500 volts. Round-trip AC-to-AC efficiency measured over 1,000 full charge-discharge cycles averaged 89.2 percent at 0.5C rate and 25 degrees Celsius ambient temperature. At -20 degrees Celsius, Module S4 retains 86 percent of rated discharge capacity without external rack heating.\n\nUL 9540A large-scale fire propagation testing confirmed zero cell-to-cell thermal propagation even when an individual pouch cell was forcibly overheated to 310 degrees Celsius via an internal nail-penetration fixture. Exhaust gas sensors trigger dry-pipe inert nitrogen purging if hydrogen concentration exceeds 1.5 percent by volume.",
+    "metadata": {}
+  },
+  {
+    "doc_id": "doc_energy_02",
+    "title": "Substation Microgrid Inverter Interconnection Standard",
+    "domain": "energy",
+    "text": "Utility substations integrating GridPulse Module S4 storage banks must comply with IEEE 1547-2018 Category III grid-forming inverter specifications. Inverters must remain connected and provide reactive power ride-through during transient voltage sags down to 0.50 per-unit lasting up to 1.2 seconds.\n\nIn islanded microgrid mode, primary frequency regulation follows a 4 percent droop curve centered at 60.00 Hertz, with synthetic inertia response activated within 8 milliseconds of sudden load steps. Black-start sequencing prioritizes critical substation protection relays and SCADA telemetry before re-energizing commercial feeder lines in staged 5-megawatt increments.\n\nHarmonic distortion measured at the point of common coupling must stay below 3.0 percent Total Harmonic Distortion (THD) under balanced load conditions. Automated protection relays trip the main vacuum breaker within 40 milliseconds if reverse fault current exceeds 18 kiloamperes.",
+    "metadata": {}
+  }
+]

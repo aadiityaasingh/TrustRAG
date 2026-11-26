@@ -1,0 +1,568 @@
+[
+  {
+    "query_id": "q_lex_01",
+    "question": "What telemetry fault code does AetherDB v4.2 emit when a network partition isolates the primary leader?",
+    "gold_answer": "AetherDB v4.2 raises internal fault code ERR-492-QUORUM in the control plane telemetry stream.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_01",
+        "quote": "AetherDB raises internal fault code ERR-492-QUORUM in the control plane telemetry stream."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_02",
+    "question": "Which TLS alert code is returned by MeshCore sidecars when a workload SVID is expired?",
+    "gold_answer": "The handshake terminates immediately with TLS alert code BAD_CERT_42.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_sec_01",
+        "quote": "the handshake terminates immediately with TLS alert code BAD_CERT_42."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_03",
+    "question": "Under what deviation code are failed iPSC batches logged in Protocol CP-19?",
+    "gold_answer": "Failed batches are permanently discarded and logged under deviation code BIO-DEV-77.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_bio_01",
+        "quote": "are permanently discarded and logged under deviation code BIO-DEV-77."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_04",
+    "question": "What queue status is assigned to Meridian Clearinghouse outbound payments above 1 million USD when collateral falls below the buffer?",
+    "gold_answer": "Outbound instructions above 1 million USD are automatically parked under queue status HOLD_LIQ_09.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_fin_01",
+        "quote": "outbound instructions above 1 million USD are automatically parked under queue status HOLD_LIQ_09"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_05",
+    "question": "What is the default value of max_replica_lag_ms in AetherDB v4.2?",
+    "gold_answer": "The parameter max_replica_lag_ms is set to 250 by default.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_01",
+        "quote": "configured via the parameter max_replica_lag_ms set to 250 by default."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_06",
+    "question": "Which audit standard mandates authenticated encryption modes for VaultKeeper storage envelopes?",
+    "gold_answer": "Enterprise audit standard SEC-STD-88 mandates authenticated encryption modes like AES-256-GCM or ChaCha20-Poly1305.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_03",
+        "quote": "To comply with enterprise audit standard SEC-STD-88, all cryptographic operations generating storage envelopes must utilize authenticated encryption modes"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_07",
+    "question": "What priority tag guarantees automatic inclusion in the next engineering sprint after a NorthStar Labs incident retrospective?",
+    "gold_answer": "Action items tagged P0-RELIABILITY receive automatic sprint priority in the immediately following engineering cycle.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_hr_02",
+        "quote": "Action items tagged P0-RELIABILITY receive automatic sprint priority in the immediately following engineering cycle"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_lex_08",
+    "question": "What minimum cross-encoder reranker relevance score triggers an abstention response under Groundedness Gate v2?",
+    "gold_answer": "Generation is bypassed if the maximum cross-encoder reranker relevance score falls below 0.32.",
+    "answerable": true,
+    "category": "lexical_exact",
+    "evidences": [
+      {
+        "doc_id": "doc_ml_02",
+        "quote": "If the maximum cross-encoder reranker relevance score across candidate chunks falls below 0.32, the orchestrator bypasses generation"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_01",
+    "question": "How do engineers gain temporary privileged shell access to locked-down cluster hosts, and how long does it remain valid?",
+    "gold_answer": "They must request just-in-time elevation through GatePass, and sessions expire after 45 minutes with full terminal transcripts recorded.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_sec_01",
+        "quote": "Break-glass administrative access to production Kubernetes nodes is disabled by default and requires just-in-time elevation via GatePass. Elevation tickets expire after 45 minutes"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_02",
+    "question": "Why can GridPulse battery containers be transported completely depleted without damaging the negative electrode?",
+    "gold_answer": "Their sodium-ion Prussian white and hard-carbon cells can be discharged to zero volts without copper anode dissolution, preventing transit thermal runaway.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_energy_01",
+        "quote": "can be safely discharged and shipped at zero volts without copper anode dissolution, eliminating thermal runaway risks during transit."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_03",
+    "question": "How are stem cell colonies lifted from culture plates in CP-19 so their cell-to-cell survival signaling stays intact?",
+    "gold_answer": "Cells are detached as small aggregates using EDTA-PBS instead of enzymatic trypsinization.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_bio_01",
+        "quote": "Cells are detached as small aggregates using EDTA-PBS rather than enzymatic trypsinization to preserve intercellular survival cues."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_04",
+    "question": "What strategy keeps VectorScale from losing accuracy when metadata filters match only a tiny fraction of vectors?",
+    "gold_answer": "When selectivity drops below 2 percent, VectorScale switches from HNSW traversal to exact SIMD brute-force scanning over the filtered bitmap subset.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_ml_01",
+        "quote": "When selectivity drops below 2 percent of the collection, the planner automatically switches from HNSW traversal to exact SIMD brute-force scanning over the filtered bitmap subset"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_05",
+    "question": "How does the lunar relay satellite stop its fuel pipes from solidifying when sunlight is blocked?",
+    "gold_answer": "During lunar eclipses up to 110 minutes, survival heaters use 28-volt DC bus power to keep hydrazine lines above +4 degrees Celsius.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_space_01",
+        "quote": "During lunar eclipses lasting up to 110 minutes, survival heaters draw regulated 28-volt DC bus power to prevent propellant hydrazine lines from freezing below +4 degrees Celsius."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_06",
+    "question": "When do employees at NorthStar Labs qualify for extra paid leave during their weekly operational rotation?",
+    "gold_answer": "Engineers serving a 7-day primary on-call shift receive 1.5 days of compensatory time off if they handle more than three Severity-1 pages outside regular hours.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_hr_02",
+        "quote": "plus 1.5 days of compensatory time off (CTO) if they handle more than three Severity-1 pages outside regular business hours."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_07",
+    "question": "What happens to pending bank transfers that still haven't cleared by the time Meridian closes its daily window?",
+    "gold_answer": "After reconciliation closes at 20:45 UTC, unfulfilled queued instructions are cancelled rather than rolled over to the next business day.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_fin_01",
+        "quote": "End-of-day reconciliation closes at 20:45 UTC, after which unfulfilled queued instructions are cancelled rather than rolled over to the following business day."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_sem_08",
+    "question": "How is emergency cryptographic invalidation authorized in VaultKeeper, and how do active encryption calls behave afterward?",
+    "gold_answer": "Emergency revocation requires hardware YubiKey dual-custody approval from two Security Incident Response Team members, and new encryption calls using the revoked key fail with HTTP 403.",
+    "answerable": true,
+    "category": "semantic_paraphrase",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_03",
+        "quote": "Emergency key revocation can be initiated by any two members of the Security Incident Response Team using hardware YubiKey dual-custody approval."
+      },
+      {
+        "doc_id": "doc_cloud_03",
+        "quote": "new encryption calls referencing the compromised version immediately fail with HTTP 403."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_01",
+    "question": "Under SEC-STD-88, which cipher is used by AetherDB v4.2 for backup checkpoints, and how often are Tier-1 DEKs rotated by the service managing those keys?",
+    "gold_answer": "AetherDB v4.2 encrypts backup checkpoints using AES-256-GCM managed by VaultKeeper, which rotates Tier-1 Data Encryption Keys every 30 days.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_01",
+        "quote": "Backup checkpoints are streamed asynchronously to object storage every 15 minutes using AES-256-GCM envelope encryption managed by VaultKeeper."
+      },
+      {
+        "doc_id": "doc_cloud_03",
+        "quote": "Data Encryption Keys (DEKs) are rotated automatically every 30 days for Tier-1 regulated workloads"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_02",
+    "question": "What hardware incident on Helios-2 directly led to a radiator design change on Helios-3, and what is Helios-3's resulting electronics thermal upper limit?",
+    "gold_answer": "Helios-2's +68 degrees Celsius power unit overheating from degraded white thermal paint led to Helios-3's deployable louvered radiators, keeping electronics within -20 to +55 degrees Celsius.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_space_02",
+        "quote": "Helios-2 experienced an unexpected thermal excursion reaching +68 degrees Celsius on its power conditioning unit due to degraded white thermal paint"
+      },
+      {
+        "doc_id": "doc_space_02",
+        "quote": "directly motivated the deployable louvered radiator redesign incorporated into Helios-3."
+      },
+      {
+        "doc_id": "doc_space_01",
+        "quote": "Flight computers and Ka-band traveling-wave tube amplifiers must remain within an operational survival envelope of -20 degrees Celsius to +55 degrees Celsius."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_03",
+    "question": "Before iPSCs frozen under Protocol CP-19 can start Day 0 cardiac differentiation in Protocol CP-22, what post-thaw passage and viability requirements apply?",
+    "gold_answer": "CP-19 requires post-thaw viability above 85 percent (with >=92% OCT4/NANOG), and CP-22 requires at least two post-thaw passages before Day 0 induction.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_bio_01",
+        "quote": "Post-thaw quality control requires viability above 85 percent via trypan blue exclusion"
+      },
+      {
+        "doc_id": "doc_bio_02",
+        "quote": "Batches derived from CP-19 banked vials must complete at least two post-thaw passages before entering Day 0 induction"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_04",
+    "question": "During the Q3 FY2025 audit, what percentage of HOLD_LIQ_09 queued volume was cleared by Meridian's optimizer, and how often does that optimizer run?",
+    "gold_answer": "The bilateral and multilateral netting optimizer runs every 90 seconds and cleared 78 percent of queued volume during the September 18 spike.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_fin_01",
+        "quote": "Meridian runs a bilateral and multilateral netting optimizer every 90 seconds across queued transactions."
+      },
+      {
+        "doc_id": "doc_fin_02",
+        "quote": "the 90-second netting optimizer cleared 78 percent of queued volume without requiring emergency central bank repo lines."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_05",
+    "question": "If a utility substation installs GridPulse Module S4, what nominal DC bus voltage does each container run at, and how fast must substation relays trip if reverse fault current exceeds 18 kA?",
+    "gold_answer": "Each Module S4 container operates at a nominal DC bus voltage of 1,500 volts, and substation protection relays must trip the main vacuum breaker within 40 milliseconds if reverse fault current exceeds 18 kiloamperes.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_energy_01",
+        "quote": "Each 20-foot container houses 16 liquid-cooled racks operating at a nominal DC bus voltage of 1,500 volts."
+      },
+      {
+        "doc_id": "doc_energy_02",
+        "quote": "Automated protection relays trip the main vacuum breaker within 40 milliseconds if reverse fault current exceeds 18 kiloamperes."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_06",
+    "question": "Can a GatePass break-glass session bypass VaultKeeper's dual-custody HSM constraints, and how long does a GatePass ticket last?",
+    "gold_answer": "No, GatePass sessions cannot bypass VaultKeeper HSM dual-custody constraints, and GatePass elevation tickets expire after 45 minutes.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_sec_01",
+        "quote": "Elevation tickets expire after 45 minutes"
+      },
+      {
+        "doc_id": "doc_sec_01",
+        "quote": "GatePass sessions cannot bypass VaultKeeper HSM dual-custody constraints."
+      },
+      {
+        "doc_id": "doc_cloud_03",
+        "quote": "Key Encryption Keys (KEKs) reside exclusively inside FIPS 140-3 Level 3 Hardware Security Modules"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_mh_07",
+    "question": "What is the maximum unsupported claim rate allowed by Groundedness Gate v2, and which compression method in VectorScale kept Recall@10 degradation under 0.6 percentage points?",
+    "gold_answer": "Groundedness Gate v2 rejects models with an unsupported claim rate above 4 percent, while VectorScale's Scalar Quantization (SQ8) with oversampling 2.0 kept Recall@10 degradation under 0.6 percentage points.",
+    "answerable": true,
+    "category": "multi_hop",
+    "evidences": [
+      {
+        "doc_id": "doc_ml_02",
+        "quote": "Models exhibiting an unsupported claim rate above 4 percent or an abstention accuracy below 90 percent on missing-evidence prompts are automatically blocked"
+      },
+      {
+        "doc_id": "doc_ml_01",
+        "quote": "Applying Scalar Quantization (SQ8) compresses memory footprint by roughly 3.8x with less than 0.6 percentage points of Recall@10 degradation"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_dist_01",
+    "question": "In AetherDB v3.8 specifically, what was the heartbeat interval and how was snapshot compaction scheduled?",
+    "gold_answer": "In AetherDB v3.8, heartbeat intervals were fixed at 200 milliseconds and snapshot compaction ran strictly on a 4-hour cron schedule.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_02",
+        "quote": "Heartbeat intervals were fixed at 200 milliseconds"
+      },
+      {
+        "doc_id": "doc_cloud_02",
+        "quote": "Snapshot compaction in v3.8 occurred strictly on a 4-hour cron schedule regardless of log volume"
+      }
+    ],
+    "notes": "Distractor: doc_cloud_01 has 75ms heartbeats and 64MB/120k entry compaction for v4.2."
+  },
+  {
+    "query_id": "q_dist_02",
+    "question": "What were the orbital altitude and maximum downlink speed of the older Helios-2 prototype (not Helios-3)?",
+    "gold_answer": "Helios-2 flew a circular orbit at 1,400 kilometers altitude with an S-band transponder capped at 45 megabits per second.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_space_02",
+        "quote": "with a circular altitude of 1,400 kilometers. Unlike Helios-3, Helios-2 carried only an S-band transponder capped at 45 megabits per second"
+      }
+    ],
+    "notes": "Distractor: doc_space_01 gives 850-6200km elliptical orbit and 1.2 Gbps for Helios-3."
+  },
+  {
+    "query_id": "q_dist_03",
+    "question": "What is the rotation interval for VaultKeeper Data Encryption Keys used by standard internal services rather than Tier-1 regulated workloads?",
+    "gold_answer": "Data Encryption Keys are rotated every 90 days for standard internal services.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_cloud_03",
+        "quote": "Data Encryption Keys (DEKs) are rotated automatically every 30 days for Tier-1 regulated workloads and every 90 days for standard internal services."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_dist_04",
+    "question": "At NorthStar Labs, what is the annual allowance for conferences and learning versus the home office ergonomics stipend?",
+    "gold_answer": "Conference and professional learning allowances are 2,500 USD per fiscal year, whereas the annual Home Office Ergonomics Stipend is 1,200 USD.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_hr_01",
+        "quote": "receive an annual Home Office Ergonomics Stipend of 1,200 USD"
+      },
+      {
+        "doc_id": "doc_hr_01",
+        "quote": "Conference and professional learning allowances are budgeted at 2,500 USD per fiscal year"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_dist_05",
+    "question": "In Protocol CP-22, what small molecule and concentration are added on Day 3, and how is it different from Day 0?",
+    "gold_answer": "On Day 0, 6 micromolar CHIR99021 is used to inhibit GSK3-beta, whereas on Day 3 the Wnt inhibitor IWP-2 is added at 5 micromolar for 48 hours.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_bio_02",
+        "quote": "6 micromolar CHIR99021 for GSK3-beta inhibition."
+      },
+      {
+        "doc_id": "doc_bio_02",
+        "quote": "on Day 3 the Wnt signaling inhibitor IWP-2 is added at 5 micromolar concentration for 48 hours"
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_dist_06",
+    "question": "How fast did Meridian Clearinghouse fail over during its August 14 disaster recovery test compared to its regulatory objective?",
+    "gold_answer": "Meridian failed over to its secondary region in 41 seconds, meeting its 60-second Regulatory Recovery Time Objective.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_fin_02",
+        "quote": "Meridian achieved complete failover to its secondary region in 41 seconds with zero lost payment instructions, satisfying the 60-second Regulatory Recovery Time Objective."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_dist_07",
+    "question": "In VectorScale, what was Recall@10 with Binary Quantization without rescoring compared to HNSW with M=32 and ef_construction=200?",
+    "gold_answer": "HNSW with M=32 and ef_construction=200 achieved 98.4 percent Recall@10, whereas Binary Quantization without rescoring dropped Recall@10 to 81.5 percent.",
+    "answerable": true,
+    "category": "distractor_trap",
+    "evidences": [
+      {
+        "doc_id": "doc_ml_01",
+        "quote": "setting M=32 and ef_construction=200 achieved 98.4 percent Recall@10"
+      },
+      {
+        "doc_id": "doc_ml_01",
+        "quote": "Binary Quantization without rescoring dropped Recall@10 to 81.5 percent on short technical queries."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_01",
+    "question": "What is the exact launch vehicle, launch mass in kilograms, and solar array wattage of the Helios-3 satellite?",
+    "gold_answer": "The provided knowledge base does not contain information about Helios-3's launch vehicle, launch mass, or solar array wattage.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": "Helios-3 doc covers orbit, Ka-band payload, thermal limits, attitude control\u2014not mass/launch vehicle/solar wattage."
+  },
+  {
+    "query_id": "q_miss_02",
+    "question": "What were Meridian Clearinghouse's total operating expenses and net profit in Q4 FY2025?",
+    "gold_answer": "The provided knowledge base does not contain Q4 FY2025 operating expenses or net profit figures for Meridian Clearinghouse.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": "Only Q3 FY2025 liquidity audit summary is present."
+  },
+  {
+    "query_id": "q_miss_03",
+    "question": "What is the maximum number of consecutive days of parental leave granted under NorthStar Labs HR policies?",
+    "gold_answer": "The provided knowledge base does not specify NorthStar Labs' parental leave policy.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": "HR docs cover remote work, stipends, and on-call pay, not parental leave."
+  },
+  {
+    "query_id": "q_miss_04",
+    "question": "In Protocol CP-19, which specific commercial supplier and catalog number must be used for the ROCK inhibitor Y-27632?",
+    "gold_answer": "The provided knowledge base does not mention the commercial supplier or catalog number for ROCK inhibitor Y-27632.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_05",
+    "question": "What pricing per gigabyte or licensing fee does VectorScale charge for enterprise deployments?",
+    "gold_answer": "The provided knowledge base does not contain pricing or licensing fee information for VectorScale.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_06",
+    "question": "What is the exact unit cost in USD per kilowatt-hour of GridPulse Module S4 battery containers?",
+    "gold_answer": "The provided knowledge base does not contain cost or pricing per kilowatt-hour for GridPulse Module S4.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_07",
+    "question": "Which TCP port number does AetherDB v4.2 bind for inter-node QuorumPulse Raft traffic?",
+    "gold_answer": "The provided knowledge base does not specify the TCP port number used by AetherDB v4.2 for QuorumPulse traffic.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_08",
+    "question": "What fine-tuning learning rate and batch size were used to train the cross-encoder reranker in Groundedness Gate v2?",
+    "gold_answer": "The provided knowledge base does not specify the training learning rate or batch size of the cross-encoder reranker.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_09",
+    "question": "Who is the current Chief Information Security Officer (CISO) overseeing VaultKeeper at NorthStar Labs?",
+    "gold_answer": "The provided knowledge base does not identify the current CISO or any named executive overseeing VaultKeeper.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  },
+  {
+    "query_id": "q_miss_10",
+    "question": "What maximum wind speed rating are GridPulse containers certified to withstand in hurricane zones?",
+    "gold_answer": "The provided knowledge base does not mention hurricane or wind speed ratings for GridPulse containers.",
+    "answerable": false,
+    "category": "missing_info",
+    "evidences": [],
+    "notes": ""
+  }
+]
