@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustRAG — Grounded LLMs &amp; Hallucination Evaluation Framework</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-2: #182240;
+      --border: #263358;
+      --text: #e8eefc;
+      --muted: #93a4cc;
+      --accent: #5b8cff;
+      --accent-2: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162147 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1380px; margin: 0 auto; padding: 20px 24px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: rgba(91, 140, 255, 0.14); border: 1px solid rgba(91, 140, 255, 0.35); color: #b7cdff;
+    }
+    .badge.green { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+    .badge.amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
+    .badge.red { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, input, button {
+      font: inherit; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem;
+    }
+    button {
+      cursor: pointer; font-weight: 600; transition: transform 0.1s ease, background 0.15s ease;
+      background: linear-gradient(135deg, #4374f5, #38bdf8); border: none; color: #fff;
+    }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button:hover:not(:disabled) { filter: brightness(1.08); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin: 20px 0;
+    }
+    .card {
+      background: rgba(18, 25, 49, 0.92); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-value { font-size: 1.75rem; font-weight: 700; margin: 4px 0; color: #fff; }
+    .kpi-sub { font-size: 0.8rem; color: var(--accent-2); }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 7px 13px; border-radius: 8px; font-weight: 600; font-size: 0.84rem;
+    }
+    .tab-btn.active {
+      background: rgba(91, 140, 255, 0.18); border-color: rgba(91, 140, 255, 0.45); color: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2, h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(38, 51, 88, 0.7); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr.clickable:hover { background: rgba(91, 140, 255, 0.09); cursor: pointer; }
+    tr.selected-row { background: rgba(91, 140, 255, 0.18); }
+    .bar-row { margin-bottom: 11px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #0c1326; border-radius: 999px; overflow: hidden; border: 1px solid #202d52; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .inspector-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    @media (max-width: 1024px) { .inspector-grid { grid-template-columns: 1fr; } }
+    .claim-box {
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+      margin-bottom: 8px; background: rgba(11, 16, 32, 0.65);
+    }
+    .chunk-box {
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+      margin-bottom: 8px; background: rgba(11, 16, 32, 0.65); font-size: 0.83rem;
+    }
+    .chunk-box.hit { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.06); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; }
+    .muted { color: var(--muted); }
+    .playground-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; }
+    .status-msg { font-size: 0.83rem; color: var(--accent-2); min-height: 20px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .arch-step {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: rgba(11, 16, 32, 0.55); margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>TrustRAG <span class="badge">Grounded LLMs &amp; Hallucination Evaluation</span></h1>
+        <p id="statusLine">Loading framework status...</p>
+      </div>
+      <div class="controls">
+        <select id="runSelect" title="Select evaluation run"></select>
+        <button id="runFastBtn" onclick="executeSuite('offline_fast')">Run Offline Fast</button>
+        <button id="runDefaultBtn" class="secondary" onclick="executeSuite('default')">Run Full Suite</button>
+        <button class="secondary" onclick="exportCSV()">Export CSV</button>
+        <button class="secondary" onclick="exportJSON()">Export JSON</button>
+        <label class="badge" style="cursor:pointer;">
+          Upload Doc (.txt/.md/.pdf)
+          <input type="file" id="docUpload" accept=".txt,.md,.pdf" style="display:none" onchange="uploadDoc(event)" />
+        </label>
+      </div>
+    </header>
+
+    <div id="actionStatus" class="status-msg" style="margin-top:8px;"></div>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="overview">All Experiments</button>
+      <button class="tab-btn" data-tab="retrieval">1. Retrieval</button>
+      <button class="tab-btn" data-tab="embeddings">2. Embeddings</button>
+      <button class="tab-btn" data-tab="chunking">3. Chunking</button>
+      <button class="tab-btn" data-tab="context">4. Context (Top-K)</button>
+      <button class="tab-btn" data-tab="answer_quality">5. Answer Quality</button>
+      <button class="tab-btn" data-tab="robustness">6. Robustness</button>
+      <button class="tab-btn" data-tab="inspector">Claim Inspector</button>
+      <button class="tab-btn" data-tab="playground">Live Playground</button>
+      <button class="tab-btn" data-tab="methodology">Methodology &amp; Docs</button>
+    </nav>
+
+    <main id="tabContent"></main>
+  </div>
+
+  <script>
+    let currentReport = null;
+    let activeTab = "overview";
+    let selectedExpIdx = 0;
+    let selectedQueryIdx = 0;
+    let categoryFilter = "all";
+    let errorFilter = "all";
+    let bootstrapTimer = null;
+
+    const fmtPct = (v) => (v == null ? "—" : `${(v * 100).toFixed(1)}%`);
+    const fmtNum = (v) => (v == null ? "—" : Number(v).toFixed(3));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderActiveTab();
+      });
+    });
+
+    async function fetchStatusAndLatest() {
+      const statusRes = await fetch("/api/status");
+      const status = await statusRes.json();
+      document.getElementById("statusLine").innerHTML =
+        `LLM: <strong>${esc(status.llm_provider)}</strong> &middot; Judge: <strong>${esc(status.judge_provider)}</strong> &middot; ` +
+        `Corpus: <strong>${status.num_documents} docs</strong> &middot; Benchmark: <strong>${status.num_queries} queries</strong>`;
+
+      const sel = document.getElementById("runSelect");
+      sel.innerHTML = "";
+      if (status.runs.length === 0) {
+        sel.innerHTML = `<option value="">${status.bootstrapping ? "Initializing baseline run..." : "No saved runs yet"}</option>`;
+        if (activeTab !== "playground" && activeTab !== "methodology") {
+          document.getElementById("tabContent").innerHTML = `
+            <div class="card">
+              <h3>${status.bootstrapping ? "Bootstrapping Baseline Benchmark..." : "No evaluation runs found yet"}</h3>
+              <p class="muted">${status.bootstrapping
+                ? "Running the 22-pipeline baseline suite on initial startup. Results will appear automatically in a few seconds..."
+                : "Click <strong>Run Offline Fast</strong> above to execute the 6 TrustRAG experiments."}</p>
+            </div>`;
+        }
+        if (status.bootstrapping && !bootstrapTimer) {
+          bootstrapTimer = setTimeout(async () => {
+            bootstrapTimer = null;
+            await fetchStatusAndLatest();
+          }, 2500);
+        }
+        return;
+      }
+      if (bootstrapTimer) {
+        clearTimeout(bootstrapTimer);
+        bootstrapTimer = null;
+      }
+      status.runs.forEach((r, idx) => {
+        const opt = document.createElement("option");
+        opt.value = r.run_id;
+        opt.textContent = `${r.run_id} (${r.num_experiments} exps, ${r.llm_backend})`;
+        if (idx === 0) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = () => loadRun(sel.value);
+      await loadRun(status.runs[0].run_id);
+    }
+
+    async function loadRun(runId) {
+      if (!runId) return;
+      const res = await fetch(`/api/runs/${encodeURIComponent(runId)}`);
+      currentReport = await res.json();
+      selectedExpIdx = 0;
+      selectedQueryIdx = 0;
+      renderKPIs();
+      renderActiveTab();
+    }
+
+    async function executeSuite(profile) {
+      const msg = document.getElementById("actionStatus");
+      const b1 = document.getElementById("runFastBtn");
+      const b2 = document.getElementById("runDefaultBtn");
+      b1.disabled = true; b2.disabled = true;
+      msg.textContent = `Running ${profile} experiment suite across all 6 evaluation dimensions...`;
+      try {
+        const res = await fetch("/api/runs/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ config_profile: profile }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        currentReport = await res.json();
+        msg.textContent = `Completed run ${currentReport.run_id} (${currentReport.experiments.length} experiments).`;
+        await fetchStatusAndLatest();
+      } catch (err) {
+        msg.textContent = `Run failed: ${err.message}`;
+      } finally {
+        b1.disabled = false; b2.disabled = false;
+      }
+    }
+
+    async function uploadDoc(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const msg = document.getElementById("actionStatus");
+      msg.textContent = `Uploading ${file.name}...`;
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/dataset/upload", { method: "POST", body: form });
+      if (!res.ok) {
+        msg.textContent = `Upload failed: ${await res.text()}`;
+        return;
+      }
+      const data = await res.json();
+      msg.textContent = `Uploaded ${data.uploaded} (total documents: ${data.total_documents}). Test it in Live Playground!`;
+      await fetchStatusAndLatest();
+    }
+
+    function exportJSON() {
+      if (!currentReport) return;
+      const blob = new Blob([JSON.stringify(currentReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `trustrag_${currentReport.run_id}.json`;
+      a.click();
+    }
+
+    function exportCSV() {
+      if (!currentReport || !currentReport.experiments.length) return;
+      const headers = [
+        "experiment_type", "label", "recall_at_k", "precision_at_k", "mrr",
+        "faithfulness", "groundedness", "answer_relevance", "factual_accuracy",
+        "abstention_accuracy", "hallucination_rate_missing_info", "unsupported_claim_rate", "avg_latency_ms"
+      ];
+      const lines = [headers.join(",")];
+      currentReport.experiments.forEach((e) => {
+        const m = e.metrics;
+        lines.push([
+          e.experiment_type,
+          `"${String(e.label).replace(/"/g, '""')}"`,
+          m.recall_at_k, m.precision_at_k, m.mrr,
+          m.faithfulness, m.groundedness, m.answer_relevance, m.factual_accuracy,
+          m.abstention_accuracy, m.hallucination_rate_missing_info, m.unsupported_claim_rate, m.avg_latency_ms
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `trustrag_${currentReport.run_id}_summary.csv`;
+      a.click();
+    }
+
+    function renderKPIs() {
+      if (!currentReport || !currentReport.experiments.length) return;
+      const exps = currentReport.experiments;
+      const bestBy = (key) => exps.reduce((a, b) => (b.metrics[key] > a.metrics[key] ? b : a), exps[0]);
+      const bestRecall = bestBy("recall_at_k");
+      const bestMrr = bestBy("mrr");
+      const bestFaith = bestBy("faithfulness");
+      const bestGround = bestBy("groundedness");
+      const bestRel = bestBy("answer_relevance");
+      const bestAbst = bestBy("abstention_accuracy");
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Peak Recall@K</div>
+          <div class="kpi-value">${fmtPct(bestRecall.metrics.recall_at_k)}</div>
+          <div class="kpi-sub">${esc(bestRecall.label)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Peak MRR</div>
+          <div class="kpi-value">${fmtNum(bestMrr.metrics.mrr)}</div>
+          <div class="kpi-sub">${esc(bestMrr.label)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Peak Faithfulness</div>
+          <div class="kpi-value">${fmtPct(bestFaith.metrics.faithfulness)}</div>
+          <div class="kpi-sub">${esc(bestFaith.label)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Peak Groundedness</div>
+          <div class="kpi-value">${fmtPct(bestGround.metrics.groundedness)}</div>
+          <div class="kpi-sub">${esc(bestGround.label)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Peak Answer Relevance</div>
+          <div class="kpi-value">${fmtPct(bestRel.metrics.answer_relevance)}</div>
+          <div class="kpi-sub">${esc(bestRel.label)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Missing-Info Abstention</div>
+          <div class="kpi-value">${fmtPct(bestAbst.metrics.abstention_accuracy)}</div>
+          <div class="kpi-sub">Hallucination: ${fmtPct(bestAbst.metrics.hallucination_rate_missing_info)}</div>
+        </div>
+      `;
+    }
+
+    function renderComparisonBars(title, exps, metricKey, color) {
+      const bars = exps.map((e) => {
+        const val = e.metrics[metricKey] ?? 0;
+        const pct = Math.max(0, Math.min(100, val * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>${esc(e.label)}</span>
+              <strong>${(val * 100).toFixed(1)}%</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color}"></div></div>
+          </div>`;
+      }).join("");
+      return `<div class="card"><h3>${esc(title)}</h3>${bars || '<p class="muted">No data.</p>'}</div>`;
+    }
+
+    function renderScatterSVG(exps) {
+      const w = 520, h = 270, pad = 42;
+      const pts = exps.map((e) => {
+        const x = pad + (e.metrics.recall_at_k || 0) * (w - 2 * pad);
+        const y = h - pad - (e.metrics.faithfulness || 0) * (h - 2 * pad);
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#38bdf8" stroke="#fff" stroke-width="1.5">
+            <title>${esc(e.label)}: Recall=${fmtPct(e.metrics.recall_at_k)}, Faithfulness=${fmtPct(e.metrics.faithfulness)}</title>
+          </circle>
+          <text x="${(x + 8).toFixed(1)}" y="${(y + 4).toFixed(1)}" fill="#cbd5e1" font-size="10">${esc(e.label.slice(0, 18))}</text>`;
+      }).join("");
+      return `
+        <div class="card">
+          <h3>Retrieval Recall@K vs. Faithfulness Trade-off</h3>
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; background:#0c1326; border-radius:8px; border:1px solid #202d52;">
+            <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#475569" />
+            <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${h - pad}" stroke="#475569" />
+            <text x="${w / 2}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">Recall@K (0% -> 100%)</text>
+            <text x="14" y="${h / 2}" transform="rotate(-90 14 ${h / 2})" text-anchor="middle" fill="#94a3b8" font-size="11">Faithfulness</text>
+            ${pts}
+          </svg>
+        </div>`;
+    }
+
+    function renderMetricsTable(exps) {
+      const rows = exps.map((e) => {
+        const idx = currentReport.experiments.indexOf(e);
+        const m = e.metrics;
+        return `
+          <tr class="clickable" onclick="jumpToInspector(${idx})">
+            <td><span class="badge">${esc(e.experiment_type)}</span></td>
+            <td><strong>${esc(e.label)}</strong></td>
+            <td>${fmtPct(m.recall_at_k)}</td>
+            <td>${fmtPct(m.precision_at_k)}</td>
+            <td>${fmtNum(m.mrr)}</td>
+            <td>${fmtPct(m.faithfulness)}</td>
+            <td>${fmtPct(m.groundedness)}</td>
+            <td>${fmtPct(m.answer_relevance)}</td>
+            <td>${fmtPct(m.factual_accuracy)}</td>
+            <td>${fmtPct(m.abstention_accuracy)}</td>
+            <td>${fmtPct(m.unsupported_claim_rate)}</td>
+          </tr>`;
+      }).join("");
+      return `
+        <div class="card" style="overflow-x:auto;">
+          <h3>Pipeline Comparison Matrix <span class="muted" style="font-weight:400; font-size:0.8rem;">(click any row to inspect queries &amp; claims)</span></h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Suite</th><th>Configuration</th><th>Recall@K</th><th>Prec@K</th><th>MRR</th>
+                <th>Faithfulness</th><th>Groundedness</th><th>Relevance</th><th>Factual Acc</th>
+                <th>Abstention Acc</th><th>Unsupported Rate</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function jumpToInspector(expIdx) {
+      selectedExpIdx = expIdx;
+      selectedQueryIdx = 0;
+      activeTab = "inspector";
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === "inspector");
+      });
+      renderActiveTab();
+    }
+
+    function renderExperimentGroup(expType, title) {
+      const exps = currentReport.experiments.filter((e) => e.experiment_type === expType);
+      if (!exps.length) {
+        return `<div class="card"><p class="muted">No runs recorded for experiment group "${esc(expType)}".</p></div>`;
+      }
+      return `
+        <div class="grid-2">
+          ${renderComparisonBars(`${title} — Recall@K`, exps, "recall_at_k", "linear-gradient(90deg, #5b8cff, #38bdf8)")}
+          ${renderComparisonBars(`${title} — Faithfulness`, exps, "faithfulness", "linear-gradient(90deg, #22c55e, #4ade80)")}
+        </div>
+        <div class="grid-2">
+          ${renderComparisonBars(`${title} — Answer Relevance`, exps, "answer_relevance", "linear-gradient(90deg, #a78bfa, #c084fc)")}
+          ${renderComparisonBars(`${title} — Missing-Info Abstention Accuracy`, exps, "abstention_accuracy", "linear-gradient(90deg, #f59e0b, #fbbf24)")}
+        </div>
+        ${renderMetricsTable(exps)}
+      `;
+    }
+
+    function renderInspector() {
+      const exps = currentReport.experiments;
+      const exp = exps[selectedExpIdx] || exps[0];
+      const queries = exp.per_query.filter((q) => {
+        const catOk = categoryFilter === "all" || q.category === categoryFilter;
+        const errOk = errorFilter === "all" || q.error_category === errorFilter;
+        return catOk && errOk;
+      });
+      const q = queries[selectedQueryIdx] || queries[0];
+
+      const expOpts = exps.map((e, i) => `<option value="${i}" ${i === selectedExpIdx ? "selected" : ""}>[${esc(e.experiment_type)}] ${esc(e.label)}</option>`).join("");
+      const qRows = queries.map((item, i) => {
+        const badgeCls = item.error_category === "grounded_accurate" ? "green" : (item.faithfulness < 0.7 ? "red" : "amber");
+        return `
+          <tr class="clickable ${i === selectedQueryIdx ? "selected-row" : ""}" onclick="selectedQueryIdx=${i}; renderActiveTab();">
+            <td class="mono">${esc(item.query_id)}</td>
+            <td><span class="badge">${esc(item.category)}</span></td>
+            <td>${esc(item.question.slice(0, 68))}${item.question.length > 68 ? "…" : ""}</td>
+            <td>${fmtPct(item.recall_at_k)}</td>
+            <td>${fmtPct(item.faithfulness)}</td>
+            <td><span class="badge ${badgeCls}">${esc(item.error_category)}</span></td>
+          </tr>`;
+      }).join("");
+
+      const detailHtml = !q ? `<p class="muted">No queries match the active filters.</p>` : `
+        <h3>Query Details — <span class="mono">${esc(q.query_id)}</span></h3>
+        <p><strong>Question:</strong> ${esc(q.question)}</p>
+        <p><strong>Gold Answer:</strong> <span class="muted">${esc(q.gold_answer)}</span></p>
+        <p><strong>Generated Answer:</strong> ${esc(q.generated_answer)}</p>
+        <div class="pill-group">
+          <span class="badge">Recall@K: ${fmtPct(q.recall_at_k)}</span>
+          <span class="badge">Prec@K: ${fmtPct(q.precision_at_k)}</span>
+          <span class="badge">MRR: ${fmtNum(q.mrr)}</span>
+          <span class="badge green">Faithfulness: ${fmtPct(q.faithfulness)}</span>
+          <span class="badge">Groundedness: ${fmtPct(q.groundedness)}</span>
+          <span class="badge">Relevance: ${fmtPct(q.answer_relevance)}</span>
+          <span class="badge">Factual Acc: ${fmtPct(q.factual_accuracy)}</span>
+        </div>
+        <h3>Atomic Claim Verification (${q.claims.length})</h3>
+        ${q.claims.length === 0 ? `<p class="muted">${q.abstained ? "Model abstained cleanly (0 factual claims emitted)." : "No atomic claims extracted."}</p>` :
+          q.claims.map((c) => {
+            const cls = c.status === "supported" ? "green" : (c.status === "unsupported" ? "amber" : "red");
+            return `
+              <div class="claim-box">
+                <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                  <span class="badge ${cls}">${esc(c.status.toUpperCase())} (${(c.confidence * 100).toFixed(0)}%)</span>
+                  <span class="mono muted">${esc(c.supporting_chunk_id || "no chunk")}</span>
+                </div>
+                <div>${esc(c.claim)}</div>
+                <div class="muted" style="font-size:0.78rem; margin-top:4px;">${esc(c.reason)}</div>
+              </div>`;
+          }).join("")}
+        <h3 style="margin-top:14px;">Retrieved Context Chunks (${q.retrieved_chunks.length})</h3>
+        ${q.retrieved_chunks.map((r) => `
+          <div class="chunk-box ${r.is_relevant ? "hit" : ""}">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <strong>#${r.rank} &middot; <span class="mono">${esc(r.chunk.chunk_id)}</span> (${esc(r.chunk.doc_title)})</strong>
+              <span class="badge ${r.is_relevant ? "green" : ""}">${r.is_relevant ? "GOLD HIT" : "CONTEXT"} &middot; score ${r.score.toFixed(3)}</span>
+            </div>
+            <div class="muted">${esc(r.chunk.text)}</div>
+          </div>`).join("")}
+      `;
+
+      return `
+        <div class="card" style="margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <label>Pipeline: <select onchange="selectedExpIdx=Number(this.value); selectedQueryIdx=0; renderActiveTab();">${expOpts}</select></label>
+          <label>Category:
+            <select onchange="categoryFilter=this.value; selectedQueryIdx=0; renderActiveTab();">
+              <option value="all" ${categoryFilter === "all" ? "selected" : ""}>All Categories</option>
+              <option value="lexical_exact" ${categoryFilter === "lexical_exact" ? "selected" : ""}>lexical_exact</option>
+              <option value="semantic_paraphrase" ${categoryFilter === "semantic_paraphrase" ? "selected" : ""}>semantic_paraphrase</option>
+              <option value="multi_hop" ${categoryFilter === "multi_hop" ? "selected" : ""}>multi_hop</option>
+              <option value="distractor_trap" ${categoryFilter === "distractor_trap" ? "selected" : ""}>distractor_trap</option>
+              <option value="missing_info" ${categoryFilter === "missing_info" ? "selected" : ""}>missing_info</option>
+            </select>
+          </label>
+          <label>Error Type:
+            <select onchange="errorFilter=this.value; selectedQueryIdx=0; renderActiveTab();">
+              <option value="all" ${errorFilter === "all" ? "selected" : ""}>All Outcomes</option>
+              <option value="grounded_accurate" ${errorFilter === "grounded_accurate" ? "selected" : ""}>grounded_accurate</option>
+              <option value="retrieval_miss" ${errorFilter === "retrieval_miss" ? "selected" : ""}>retrieval_miss</option>
+              <option value="context_pollution" ${errorFilter === "context_pollution" ? "selected" : ""}>context_pollution</option>
+              <option value="generator_hallucination" ${errorFilter === "generator_hallucination" ? "selected" : ""}>generator_hallucination</option>
+              <option value="missing_info_failure" ${errorFilter === "missing_info_failure" ? "selected" : ""}>missing_info_failure</option>
+              <option value="false_refusal" ${errorFilter === "false_refusal" ? "selected" : ""}>false_refusal</option>
+            </select>
+          </label>
+        </div>
+        <div class="inspector-grid">
+          <div class="card" style="max-height:740px; overflow:auto;">
+            <h3>Queries (${queries.length})</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Category</th><th>Question</th><th>R@K</th><th>Faith</th><th>Diagnosis</th></tr></thead>
+              <tbody>${qRows}</tbody>
+            </table>
+          </div>
+          <div class="card" style="max-height:740px; overflow:auto;">${detailHtml}</div>
+        </div>`;
+    }
+
+    function renderPlayground() {
+      return `
+        <div class="card">
+          <h3>Live TrustRAG Playground</h3>
+          <p class="muted" style="margin-top:0;">Test any question against the indexed corpus (or your uploaded documents) with custom chunking, retrieval strategy, embedding model, Top-K, and optional BYOK LLM settings.</p>
+          <div class="playground-form">
+            <div class="field" style="grid-column: span 2;">
+              <label>Question</label>
+              <input id="pgQuestion" value="What telemetry fault code does AetherDB v4.2 emit when a network partition isolates the primary leader?" />
+            </div>
+            <div class="field">
+              <label>Retrieval Strategy</label>
+              <select id="pgStrategy">
+                <option value="hybrid" selected>Hybrid (BM25 + Dense)</option>
+                <option value="bm25">BM25 (Sparse)</option>
+                <option value="dense">Dense Vector</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Embedding Provider</label>
+              <select id="pgEmbProvider">
+                <option value="tfidf_svd" selected>TF-IDF + SVD (Instant Offline)</option>
+                <option value="fastembed">FastEmbed (ONNX Transformer)</option>
+                <option value="gemini">Gemini Embeddings (API)</option>
+                <option value="openai">OpenAI Embeddings (API)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Embedding Model</label>
+              <input id="pgEmbModel" value="tfidf-svd-256" />
+            </div>
+            <div class="field">
+              <label>Chunk Size (words)</label>
+              <input id="pgChunkSize" type="number" value="160" min="40" max="800" />
+            </div>
+            <div class="field">
+              <label>Chunk Overlap</label>
+              <input id="pgOverlap" type="number" value="30" min="0" max="200" />
+            </div>
+            <div class="field">
+              <label>Top-K</label>
+              <input id="pgTopK" type="number" value="4" min="1" max="12" />
+            </div>
+            <div class="field">
+              <label>Generator LLM</label>
+              <select id="pgLlmProvider">
+                <option value="auto" selected>Auto (Server / Local Extractive)</option>
+                <option value="local_extractive">Local Extractive (Zero API)</option>
+                <option value="gemini">Google Gemini (BYOK / Env)</option>
+                <option value="openai">OpenAI / Compatible (BYOK / Env)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>LLM Model (optional)</label>
+              <input id="pgLlmModel" placeholder="e.g. gemini-2.5-flash" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label>Optional BYOK API Key (used only for this request, never saved)</label>
+              <input id="pgApiKey" type="password" placeholder="Leave empty to use server config or local grounded mode" />
+            </div>
+          </div>
+          <button onclick="runPlayground()">Run Grounded Query &amp; Verify Claims</button>
+          <div id="pgOutput" style="margin-top:18px;"></div>
+        </div>`;
+    }
+
+    async function runPlayground() {
+      const out = document.getElementById("pgOutput");
+      out.innerHTML = `<p class="muted">Retrieving chunks, generating answer, and verifying atomic claims...</p>`;
+      const payload = {
+        question: document.getElementById("pgQuestion").value,
+        strategy: document.getElementById("pgStrategy").value,
+        embedding_provider: document.getElementById("pgEmbProvider").value,
+        embedding_model: document.getElementById("pgEmbModel").value,
+        chunk_size: Number(document.getElementById("pgChunkSize").value),
+        chunk_overlap: Number(document.getElementById("pgOverlap").value),
+        top_k: Number(document.getElementById("pgTopK").value),
+        llm_provider: document.getElementById("pgLlmProvider").value,
+        llm_model: document.getElementById("pgLlmModel").value.trim() || null,
+        api_key: document.getElementById("pgApiKey").value.trim() || null,
+      };
+      try {
+        const res = await fetch("/api/playground/query", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        out.innerHTML = `
+          <div class="pill-group">
+            <span class="badge green">Faithfulness: ${fmtPct(data.metrics.faithfulness)}</span>
+            <span class="badge">Groundedness: ${fmtPct(data.metrics.groundedness)}</span>
+            <span class="badge">Relevance: ${fmtPct(data.metrics.answer_relevance)}</span>
+            <span class="badge">Latency: ${data.metrics.latency_ms} ms</span>
+            <span class="badge">Chunks Indexed: ${data.num_chunks_indexed}</span>
+          </div>
+          <div class="card" style="background:#0c1326; margin-bottom:12px;">
+            <strong>Generated Answer (${esc(data.llm_provider)} &middot; Judge: ${esc(data.judge_provider)}):</strong>
+            <p style="margin:6px 0 0;">${esc(data.answer)}</p>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Claim Verification (${data.claims.length})</h3>
+              ${data.claims.length === 0 ? `<p class="muted">${data.abstained ? "Clean abstention (no claims emitted)." : "No claims."}</p>` :
+                data.claims.map((c) => {
+                  const cls = c.status === "supported" ? "green" : (c.status === "unsupported" ? "amber" : "red");
+                  return `<div class="claim-box"><span class="badge ${cls}">${esc(c.status.toUpperCase())}</span> <span class="mono muted">${esc(c.supporting_chunk_id || "")}</span><div style="margin-top:4px;">${esc(c.claim)}</div><div class="muted" style="font-size:0.78rem;">${esc(c.reason)}</div></div>`;
+                }).join("")}
+            </div>
+            <div>
+              <h3>Retrieved Chunks</h3>
+              ${data.retrieved_chunks.map((r) => `
+                <div class="chunk-box">
+                  <div style="display:flex; justify-content:space-between;">
+                    <strong>#${r.rank} <span class="mono">${esc(r.chunk.chunk_id)}</span></strong>
+                    <span class="muted">score ${r.score.toFixed(3)}</span>
+                  </div>
+                  <div class="muted" style="margin-top:4px;">${esc(r.chunk.text)}</div>
+                </div>`).join("")}
+            </div>
+          </div>`;
+      } catch (err) {
+        out.innerHTML = `<p style="color:#fca5a5;">Error: ${esc(err.message)}</p>`;
+      }
+    }
+
+    async function renderMethodology() {
+      const container = document.getElementById("tabContent");
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Research Question &amp; Framework Architecture</h3>
+            <p class="muted"><em>"How do different retrieval strategies, embedding models, and context selection methods influence the factual reliability of LLM-generated answers?"</em></p>
+            <div class="arch-step"><strong>1. Evidence-Anchored Corpus:</strong> Documents and QA pairs store verbatim evidence quotes (<span class="mono">GoldEvidence</span>) so Recall@K and MRR remain fair across different chunk sizes.</div>
+            <div class="arch-step"><strong>2. Multi-Strategy Retrieval:</strong> Compares sparse <span class="mono">BM25Okapi</span>, dense cosine search (FastEmbed ONNX / TF-IDF SVD / API embeddings), and Hybrid <span class="mono">RRF</span> or weighted fusion.</div>
+            <div class="arch-step"><strong>3. Atomic Claim Verifier:</strong> Decomposes answers into atomic claims and tags each as <span class="badge green">SUPPORTED</span>, <span class="badge amber">UNSUPPORTED</span>, or <span class="badge red">CONTRADICTED</span> (checking numeric &amp; negation conflicts).</div>
+            <div class="arch-step"><strong>4. Causal Error Attribution:</strong> Separates failures into <span class="mono">retrieval_miss</span>, <span class="mono">context_pollution</span>, <span class="mono">generator_hallucination</span>, <span class="mono">missing_info_failure</span>, and <span class="mono">false_refusal</span>.</div>
+          </div>
+          <div class="card">
+            <h3>Evaluation Metrics Reference</h3>
+            <table>
+              <thead><tr><th>Metric</th><th>Definition</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Recall@K</strong></td><td>Fraction of gold evidence spans recovered in the top-K retrieved chunks.</td></tr>
+                <tr><td><strong>Precision@K</strong></td><td>Fraction of top-K retrieved chunks containing relevant gold evidence.</td></tr>
+                <tr><td><strong>MRR</strong></td><td>Mean Reciprocal Rank (1 / rank of first relevant chunk).</td></tr>
+                <tr><td><strong>Faithfulness</strong></td><td>Ratio of atomic answer claims verified as supported by retrieved context.</td></tr>
+                <tr><td><strong>Groundedness</strong></td><td>Combined score weighting claim support, valid citations, and safe abstention.</td></tr>
+                <tr><td><strong>Answer Relevance</strong></td><td>Alignment between the user question and generated answer (penalizes false refusals).</td></tr>
+                <tr><td><strong>Abstention Accuracy</strong></td><td>Fraction of unanswerable queries where the system refuses instead of hallucinating.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" id="corpusBrowser"><p class="muted">Loading indexed corpus documents...</p></div>
+      `;
+      const res = await fetch("/api/dataset");
+      const data = await res.json();
+      const rows = data.documents.map((d) => `
+        <tr>
+          <td class="mono">${esc(d.doc_id)}</td>
+          <td><span class="badge">${esc(d.domain)}</span></td>
+          <td><strong>${esc(d.title)}</strong></td>
+          <td class="muted">${d.text.split(/\s+/).length} words</td>
+        </tr>`).join("");
+      const el = document.getElementById("corpusBrowser");
+      if (el) {
+        el.innerHTML = `
+          <h3>Indexed Knowledge Base (${data.documents.length} Documents &middot; ${data.qa_items.length} Benchmark Queries)</h3>
+          <table><thead><tr><th>Doc ID</th><th>Domain</th><th>Title</th><th>Length</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+    }
+
+    function renderActiveTab() {
+      const container = document.getElementById("tabContent");
+      if (activeTab === "playground") {
+        container.innerHTML = renderPlayground();
+        return;
+      }
+      if (activeTab === "methodology") {
+        renderMethodology();
+        return;
+      }
+      if (!currentReport || !currentReport.experiments.length) return;
+
+      if (activeTab === "overview") {
+        const exps = currentReport.experiments;
+        container.innerHTML = `
+          <div class="grid-2">
+            ${renderScatterSVG(exps)}
+            ${renderComparisonBars("Top Pipelines by Groundedness", [...exps].sort((a,b)=>b.metrics.groundedness - a.metrics.groundedness).slice(0, 7), "groundedness", "linear-gradient(90deg, #5b8cff, #22c55e)")}
+          </div>
+          ${renderMetricsTable(exps)}
+        `;
+      } else if (activeTab === "retrieval") {
+        container.innerHTML = renderExperimentGroup("retrieval", "Retrieval Strategy");
+      } else if (activeTab === "embeddings") {
+        container.innerHTML = renderExperimentGroup("embeddings", "Embedding Models");
+      } else if (activeTab === "chunking") {
+        container.innerHTML = renderExperimentGroup("chunking", "Chunk Size & Overlap");
+      } else if (activeTab === "context") {
+        container.innerHTML = renderExperimentGroup("context", "Top-K Context Window");
+      } else if (activeTab === "answer_quality") {
+        container.innerHTML = renderExperimentGroup("answer_quality", "Answer Quality & Grounding");
+      } else if (activeTab === "robustness") {
+        container.innerHTML = renderExperimentGroup("robustness", "Missing-Info Robustness");
+      } else if (activeTab === "inspector") {
+        container.innerHTML = renderInspector();
+      }
+    }
+
+    fetchStatusAndLatest();
+  </script>
+</body>
+</html>
